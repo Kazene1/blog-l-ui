@@ -28,17 +28,11 @@ class DomainPayload(BaseModel):
 
 
 class SitePayload(BaseModel):
-    """Current nested shape; legacy flat fields remain accepted for cached clients."""
+    """站点配置：博客 / 后台两个入口各自独立的域名、端口与 TLS 设置。"""
     blog: Optional[DomainPayload] = None
     admin: Optional[DomainPayload] = None
     app_port: Optional[int] = Field(default=None, ge=1, le=65535)
     le_email: Optional[str] = Field(default=None, max_length=120)
-    blog_host: Optional[str] = Field(default=None, max_length=253)
-    admin_host: Optional[str] = Field(default=None, max_length=253)
-    http_port: Optional[int] = Field(default=None, ge=1, le=65535)
-    https_port: Optional[int] = Field(default=None, ge=1, le=65535)
-    tls_mode: Optional[str] = Field(default=None, max_length=12)
-    cf_proxy: Optional[bool] = None
 
 
 def _domain_from(payload: DomainPayload) -> site_config.DomainConfig:
@@ -54,23 +48,10 @@ def _domain_from(payload: DomainPayload) -> site_config.DomainConfig:
     return domain
 
 
-def _legacy_domain(base: site_config.DomainConfig, payload: SitePayload, host: Optional[str]) -> site_config.DomainConfig:
-    """Keep prior per-domain values when an older client omits them."""
-    return site_config.DomainConfig(
-        host=site_config.clean_host(host if host is not None else base.host),
-        http_port=payload.http_port if payload.http_port is not None else base.http_port,
-        https_port=payload.https_port if payload.https_port is not None else base.https_port,
-        tls_mode=((payload.tls_mode if payload.tls_mode is not None else base.tls_mode) or "").strip().lower(),
-        cf_proxy=bool(payload.cf_proxy) if payload.cf_proxy is not None else base.cf_proxy,
-        cf_ssl_mode=base.cf_ssl_mode,
-        cf_always_https=base.cf_always_https,
-    )
-
-
 def _from_payload(payload: SitePayload) -> site_config.SiteConfig:
     base = site_config.load()
-    blog = _domain_from(payload.blog) if payload.blog is not None else _legacy_domain(base.blog, payload, payload.blog_host)
-    admin = _domain_from(payload.admin) if payload.admin is not None else _legacy_domain(base.admin, payload, payload.admin_host)
+    blog = _domain_from(payload.blog) if payload.blog is not None else base.blog
+    admin = _domain_from(payload.admin) if payload.admin is not None else base.admin
     return site_config.SiteConfig(
         blog=blog,
         admin=admin,

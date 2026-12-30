@@ -21,7 +21,7 @@ from .shared_limits import SharedWindow
 from .telegram import TelegramClient, TelegramError
 
 router = APIRouter()
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.2.0"
 
 
 def _safe_int(value, default: int = 0) -> int:

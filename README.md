@@ -447,6 +447,7 @@ scripts/
 server/
   app/                     # FastAPI 应用、路由、中间件与业务模块
   static/
+    README.md              # 前端分层与改 UI 的规则（改样式前先看）
     admin/                 # 后台界面
     blog/                  # 博客前台
     shared/                # 共用样式、脚本、图标、字体

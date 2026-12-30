@@ -113,3 +113,27 @@ def test_shared_window_callers_use_unique_namespaces():
                 callers.append((path.name, ns))
     namespaces = [ns for _, ns in callers]
     assert len(namespaces) == len(set(namespaces)), f"Duplicate SharedWindow namespaces: {callers}"
+
+
+def test_single_theme_layer_per_surface():
+    """每个界面只允许一套主题：旧主题覆盖层 / 配色块不得再出现在其它 CSS 文件里。"""
+    css_files = sorted(STATIC_ROOT.rglob("*.css"))
+    offenders: list[str] = []
+    for path in css_files:
+        text = path.read_text(encoding="utf-8")
+        if ".flat-admin" in text:
+            offenders.append(f"{path.name}: 已删除的 .flat-admin 皮肤类")
+        if "body.blog-body" in text and path.name != "blog.css":
+            offenders.append(f"{path.name}: 博客主题规则出现在 blog.css 之外")
+        if "body.admin-body" in text and path.name not in ("admin.css", "admin-ux.css", "admin-a11y.css"):
+            offenders.append(f"{path.name}: 后台主题规则出现在 admin*.css 之外")
+        if 'data-palette="' in text and path.name != "m3.css":
+            offenders.append(f"{path.name}: 配色表重复定义（只在 shared/m3.css）")
+    assert offenders == [], "; ".join(offenders)
+
+    blog = (STATIC_ROOT / "blog" / "blog.css").read_text(encoding="utf-8")
+    admin = (STATIC_ROOT / "admin" / "admin.css").read_text(encoding="utf-8")
+    assert blog.count("纸页 · 秋叶（视觉语言参考") == 1
+    assert admin.count("Admin Flat 主题（后台唯一视觉皮肤") == 1
+    assert blog.count('[data-theme="dark"] body.blog-body {') == 1
+    assert admin.count('html[data-theme="dark"] body.admin-body {') == 1

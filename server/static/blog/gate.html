@@ -9,6 +9,8 @@
 <title>正在进行安全验证</title>
 <link rel="preload" href="/static/shared/fonts/lxgw-wenkai-lite-common.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/shared/fonts/lxgw-wenkai.css">
+<!-- 配色主色直接取自 shared/m3.css 的 [data-palette] 块，避免两处维护 -->
+<link rel="stylesheet" href="/static/shared/m3.css?v=20261230a">
 <style>
   :root {
     --bg: #FFFCF9;
@@ -16,34 +18,20 @@
     --text: #5A3E22;
     --sub: #8B6B45;
     --line: rgba(112, 81, 42, .18);
-    --primary: #C2604F;
+    --primary: var(--md-primary, #C2604F);
     --err: #B3261E;
     --shadow: inset 0 1px 0 rgba(255, 255, 255, .72), 0 1px 2px rgba(112, 81, 42, .05), 0 24px 48px -34px rgba(112, 81, 42, .55);
   }
-  html[data-palette="autumn"] { --primary: #C2604F; }
-  html[data-palette="ocean"] { --primary: #1A73E8; }
-  html[data-palette="purple"] { --primary: #7B3FE4; }
-  html[data-palette="green"] { --primary: #1E8E3E; }
-  html[data-palette="amber"] { --primary: #B06000; }
-  html[data-palette="crimson"] { --primary: #C5221F; }
-  html[data-palette="teal"] { --primary: #00796B; }
   html[data-theme="dark"] {
     --bg: #181825;
     --card: #211C26;
     --text: #F3B8A6;
     --sub: rgba(255, 225, 185, .78);
     --line: rgba(243, 184, 166, .18);
-    --primary: #FFAD9B;
+    --primary: var(--md-primary, #FFAD9B);
     --err: #FFB4AB;
     --shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 2px rgba(0, 0, 0, .30), 0 24px 48px -34px rgba(0, 0, 0, .85);
   }
-  html[data-theme="dark"][data-palette="ocean"] { --primary: #8AB4F8; }
-  html[data-theme="dark"][data-palette="purple"] { --primary: #C9A7FF; }
-  html[data-theme="dark"][data-palette="green"] { --primary: #81C995; }
-  html[data-theme="dark"][data-palette="amber"] { --primary: #FFB95C; }
-  html[data-theme="dark"][data-palette="crimson"] { --primary: #FFB4AB; }
-  html[data-theme="dark"][data-palette="teal"] { --primary: #6FD8C8; }
-  html[data-theme="dark"][data-palette="autumn"] { --primary: #FFAD9B; }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
