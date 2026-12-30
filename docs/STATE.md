@@ -1,0 +1,21 @@
+# 当前状态 / 交接记录
+
+> **每次收工前更新本节**（开工时先读它）。这里只写「当前状态 / 下一步 / 已知陷阱」，
+> 不要把未完成的代码逻辑留在源码里（源码里不允许出现 TODO / FIXME）。
+
+## 当前状态（最近更新：2026-12-30）
+
+- 分支：`arena/c54f0693-blog-l-ui`（PR #122）
+- 最近提交：以 `git log --oneline -1` 为准（本阶段提交包含：维护手册、仓库地图、全量检查脚本）
+- 已完成：
+  - 死代码 / 过期产物清理（Phase 1）
+  - 单一主题层 + 删除旧版兼容分支（Phase 2）
+  - `page_hooks.py` 首屏注入接线表 + API_MAP / 守卫测试（Phase 3）
+  - 维护手册 / 仓库地图 / 交接文件 / `scripts/check_all.sh` + 半成品与史代码守卫测试（Phase 4）
+- 进行中：无
+- 下一步（可选）：
+  - 如果继续改博客 UI，先读 `docs/AI_MAINTENANCE.md` 的「改哪里查哪里」，改完跑 `bash scripts/check_all.sh`
+- 已知陷阱：
+  - 改 `server/static/blog/index.html` 布局后，必须确认 `server/app/page_hooks.py` 的 `targets` 还在（`pytest -k page_render_hooks` 会查）
+  - 新增接口后记得 `python3 scripts/api_map.py` 重新生成 `docs/API_MAP.md`
+  - 改目录结构后记得 `python3 scripts/repo_map.py` 重新生成 `docs/REPO_MAP.md`

@@ -421,7 +421,13 @@ MYBLOG_HOME="$PWD/data/devhome" MYBLOG_DEV=1 PYTHONPATH=server \
 
 打开 `http://127.0.0.1:8080/admin/` 初始化本地开发站点；数据写入 `data/devhome/`，不会覆盖生产 `/opt/myblog`。开发环境不要绑定 `0.0.0.0` 暴露到不可信网络。
 
-常用静态检查与测试：
+改完仓库后跑一次全量检查（推荐）：
+
+```bash
+bash scripts/check_all.sh
+```
+
+它依次执行下面的全部检查：
 
 ```bash
 python -m compileall -q server/app scripts
@@ -430,6 +436,8 @@ bash -n install.sh scripts/*.sh
 git diff --check
 ruff check server/app scripts tests
 pytest
+python3 scripts/api_map.py --check
+python3 scripts/repo_map.py --check
 ```
 
 ---
@@ -442,8 +450,13 @@ pyproject.toml             # Ruff（兼容 Python 3.9）与 Pytest 配置
 AGENTS.md                  # 给 AI 维护者的约定（改界面时先看）
 docs/
   API_MAP.md               # 前端 ↔ 后端接线图（scripts/api_map.py 生成，勿手改）
+  AI_MAINTENANCE.md        # AI 维护手册：改哪里、怎么验证、禁止事项
+  REPO_MAP.md              # 仓库速览（scripts/repo_map.py 生成，勿手改）
+  STATE.md                 # 当前状态 / 交接记录（每次收工更新）
 scripts/
   api_map.py               # 生成 docs/API_MAP.md
+  check_all.sh             # 全量检查（改完跑这一个）
+  repo_map.py              # 生成 docs/REPO_MAP.md
   l-ui.sh                  # SSH 运维命令
   reset_admin_password.py  # 交互式密码重置 / 应急恢复
   uninstall.sh             # 卸载

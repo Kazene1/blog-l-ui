@@ -1,5 +1,9 @@
 # 给 AI 维护者的约定
 
+**每次开工按顺序读**：`docs/STATE.md`（上次做到哪）→ 本文件（硬性约定）→ `docs/REPO_MAP.md`（每个文件干什么）→ `docs/API_MAP.md`（前端 ↔ 后端接线）。上下文被压缩时以这四份为准，不要凭记忆猜。
+
+**每次收工必须**：`bash scripts/check_all.sh` 全绿，并更新 `docs/STATE.md` 的「当前状态 / 下一步」。更完整的操作手册见 `docs/AI_MAINTENANCE.md`。
+
 这个仓库刻意保持「每个界面只有一套主题 / 一套实现」。改动前先读这几条，避免把已经删掉的旧界面又改回来。
 
 ## 改界面
@@ -38,11 +42,16 @@
 ## 提交前检查
 
 ```bash
-ruff check server/app scripts tests
-python3 -m pytest -q
-node --check <每个 .js>
-bash -n install.sh scripts/*.sh
-git diff --check
+bash scripts/check_all.sh
 ```
 
-`tests/test_static_integrity.py` 里的 `test_single_theme_layer_per_surface` 会拦住“第二套主题”重新出现。
+它依次跑：ruff、compileall、pytest、所有静态 JS 的 `node --check`、`bash -n`、
+`api_map.py --check`、`repo_map.py --check`、`git diff --check`。
+
+另有守卫测试防止半成品 / 史代码：
+- `tests/test_static_integrity.py::test_single_theme_layer_per_surface`（不许第二套主题）
+- `tests/test_static_integrity.py::test_page_render_hooks_exist_in_templates`（首屏注入标记不能丢）
+- `tests/test_static_integrity.py::test_frontend_id_references_exist`（JS 引用的 id 必须还在）
+- `tests/test_static_integrity.py::test_static_js_api_calls_exist`（前端接口必须存在）
+- `tests/test_maintenance_hygiene.py::test_no_todo_fixme_markers`（源码里不许留 TODO / FIXME）
+- `tests/test_maintenance_hygiene.py::test_no_debug_statements`（不许留 console.log / debugger / print）
