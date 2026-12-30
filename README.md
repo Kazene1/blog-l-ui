@@ -448,7 +448,12 @@ python3 scripts/audit_repo.py --check
 ```text
 install.sh                 # 安装、依赖与部署流程
 pyproject.toml             # Ruff（兼容 Python 3.9）与 Pytest 配置
-AGENTS.md                  # 给 AI 维护者的约定（改界面时先看）
+AGENTS.md                  # 给 AI 维护者的约定（唯一规则源，改界面时先看）
+CLAUDE.md                  # Claude Code 入口（首行 @AGENTS.md）
+.claude/                   # Claude 的 skills / rules / agents / settings（权限强制）
+.cursor/rules/*.mdc        # Cursor 规则（project 常驻，frontend 按路径）
+.github/copilot-instructions.md  # Copilot 指令（指向 AGENTS.md）
+.gemini/settings.json      # Gemini CLI 指向 AGENTS.md
 docs/
   API_MAP.md               # 前端 ↔ 后端接线图（scripts/api_map.py 生成，勿手改）
   AI_MAINTENANCE.md        # AI 维护手册：改哪里、怎么验证、禁止事项
@@ -468,6 +473,7 @@ server/
   app/                     # FastAPI 应用、路由、中间件与业务模块（page_hooks.py = 首屏注入接线表）
   static/
     README.md              # 前端分层与改 UI 的规则（改样式前先看）
+    AGENTS.md              # 前端目录的嵌套规则（改静态资源时先读）
     admin/                 # 后台界面
     blog/                  # 博客前台
     shared/                # 共用样式、脚本、图标、字体

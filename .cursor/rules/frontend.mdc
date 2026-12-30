@@ -1,0 +1,11 @@
+---
+description: 前端资源（server/static）的样式与接线约定
+globs: server/static/**/*,server/static/**
+alwaysApply: false
+---
+
+- 主题只有一层：博客 `blog/blog.css` 的 `body.blog-body`；后台 `admin/admin.css` 文末「Admin Flat 主题」；配色表只在 `shared/m3.css` 的 `html[data-palette="…"]`。
+- 布局 / 结构改 CSS 前半部分；不要新建覆盖层 CSS；不要恢复 `flat.css` / `.flat-admin`。
+- 改完 CSS / JS 同步 bump `blog/index.html` 或 `admin/index.html` 的 `?v=`。
+- 改 `index.html` 布局后跑 `python3 -m pytest -q tests/test_static_integrity.py -k page_render_hooks`。
+- 前端 `/api/...` 必须存在（对照 `docs/API_MAP.md`）；新首帧数据放 `window.__SITE_BOOT__`。

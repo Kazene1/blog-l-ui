@@ -60,6 +60,7 @@
 
 | 文件 | 大小 |
 | --- | --- |
+| `AGENTS.md` | 988 B |
 | `README.md` | 3.4 KB |
 | `admin/admin-a11y.css` | 2.5 KB |
 | `admin/admin-ux.css` | 3.8 KB |
@@ -102,10 +103,26 @@
 | `site_apply.sh` | ============================================================ |
 | `uninstall.sh` | 我的博客 · 卸载脚本（保留数据可选） |
 
+## Agent 入口（各 AI 工具读同一套规则）
+
+| 文件 | 作用 |
+| --- | --- |
+| `AGENTS.md` | 唯一规则源（Arena Agent / Codex / Cursor / Copilot / Gemini CLI 都读） |
+| `CLAUDE.md` | Claude Code 入口，首行 `@AGENTS.md` |
+| `server/static/AGENTS.md` | 前端目录嵌套规则（最近的规则优先） |
+| `.claude/skills/*/SKILL.md` | Claude 按需加载的流程（verify-repo / layout-change / repo-audit） |
+| `.claude/rules/*.md` | 按路径加载的规则（server/static、server/app、tests） |
+| `.claude/agents/*.md` | 只读子代理（repo-auditor / layout-reviewer） |
+| `.claude/settings.json` | 权限：允许跑检查脚本，禁止直接改基线 / 危险命令 |
+| `.cursor/rules/*.mdc` | Cursor 规则（project 常驻，frontend 按路径） |
+| `.github/copilot-instructions.md` | Copilot 指令 |
+| `.gemini/settings.json` | Gemini CLI 指向 AGENTS.md |
+
 ## 测试（tests）
 
 | 文件 | 测试函数数 |
 | --- | --- |
+| `test_agent_integration.py` | 11 |
 | `test_auth_and_rbac.py` | 0 |
 | `test_backup_and_export.py` | 0 |
 | `test_common_and_limits.py` | 0 |

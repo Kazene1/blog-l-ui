@@ -10,6 +10,8 @@ import importlib.util
 import re
 from pathlib import Path
 
+from _helpers import doc_path_references
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SERVER_APP = REPO_ROOT / "server" / "app"
 STATIC_ROOT = REPO_ROOT / "server" / "static"
@@ -50,19 +52,6 @@ GUARD_TEST_FILES: dict[str, tuple[str, ...]] = {
     ),
 }
 
-DOC_PATH_PREFIXES = (
-    "server/",
-    "scripts/",
-    "tests/",
-    "docs/",
-    "install.sh",
-    "AGENTS.md",
-    "README.md",
-    "pyproject.toml",
-    ".github/",
-)
-
-BACKTICK = re.compile(r"`([^`\n]+)`")
 
 
 def _audit_module():
@@ -169,27 +158,30 @@ def test_protected_files_present():
     problems = []
     for rel in audit.PROTECTED_FILES:
         path = REPO_ROOT / rel
-        if not path.is_file() or path.stat().st_size < 200:
-            problems.append(rel)
-    assert problems == [], f"受保护文件缺失或过短（< 200 字节）：{problems}"
+        if not path.is_file():
+            problems.append(f"{rel}（缺失）")
+            continue
+        floor = 60 if path.suffix == ".json" else 200  # JSON 配置可以很短，但必须是真配置
+        if path.stat().st_size < floor:
+            problems.append(f"{rel}（{path.stat().st_size} 字节，疑似空壳）")
+    assert problems == [], f"受保护文件缺失或疑似空壳：{problems}"
 
 
 def _doc_paths(text: str) -> set[str]:
-    found: set[str] = set()
-    for span in BACKTICK.findall(text):
-        for piece in re.split(r"[、，,]", span):
-            token = piece.strip().strip("（）：:；;。")
-            if "::" in token:
-                token = token.split("::", 1)[0]
-            if token.startswith(DOC_PATH_PREFIXES):
-                found.add(token)
-    return found
+    return doc_path_references(text)
 
 
 def test_docs_reference_existing_paths():
     """文档里提到的仓库路径必须真实存在，避免 AI 照着过时的路径改。"""
     problems: list[str] = []
-    docs = [REPO_ROOT / "AGENTS.md", REPO_ROOT / "README.md", *sorted(DOCS_ROOT.glob("*.md"))]
+    docs = [
+        REPO_ROOT / "AGENTS.md",
+        REPO_ROOT / "CLAUDE.md",
+        REPO_ROOT / "README.md",
+        REPO_ROOT / "server" / "static" / "AGENTS.md",
+        REPO_ROOT / ".github" / "copilot-instructions.md",
+        *sorted(DOCS_ROOT.glob("*.md")),
+    ]
     for doc in docs:
         if not doc.is_file():
             problems.append(f"文档被删除：{doc.relative_to(REPO_ROOT)}")

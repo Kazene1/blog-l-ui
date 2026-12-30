@@ -6,6 +6,18 @@
 
 **删减功能 / 测试 / 守卫文件要显式登记**：`docs/BASELINE.json` 记录了所有路由、首屏 hook、后端模块、静态文件、测试函数和守卫文件哈希。删掉任何东西会让 `python3 scripts/audit_repo.py --check` 失败；确认是有意删减后运行 `python3 scripts/audit_repo.py --update-baseline`，并在 PR 描述里写清删了什么、为什么删。不允许用改基线来掩盖「测试变少 / 断言被删 / 守卫被改弱」。
 
+## 各 Agent 入口（同一套规则）
+
+| 工具 | 读哪些文件 |
+| --- | --- |
+| Arena Agent / Codex / Cursor / Copilot / Gemini CLI / 通用 | `AGENTS.md`（本文件，唯一规则源）；改前端时还会读 `server/static/AGENTS.md` |
+| Claude Code | `CLAUDE.md`（首行 `@AGENTS.md`）+ `.claude/skills/`、`.claude/rules/`、`.claude/agents/`、`.claude/settings.json` |
+| Cursor | `AGENTS.md` + `.cursor/rules/*.mdc`（`project.mdc` 常驻，`frontend.mdc` 按路径） |
+| GitHub Copilot | `AGENTS.md` + `.github/copilot-instructions.md` |
+| Gemini CLI | `.gemini/settings.json` 指定读 `AGENTS.md` |
+
+这些文件只是入口，规则内容以本文件为准；`tests/test_agent_integration.py` 会检查它们仍然一致、简短、没有指向不存在的路径。
+
 这个仓库刻意保持「每个界面只有一套主题 / 一套实现」。改动前先读这几条，避免把已经删掉的旧界面又改回来。
 
 ## 改界面
@@ -58,3 +70,4 @@ bash scripts/check_all.sh
 - `tests/test_static_integrity.py::test_static_js_api_calls_exist`（前端接口必须存在）
 - `tests/test_maintenance_hygiene.py::test_no_todo_fixme_markers`（源码里不许留 TODO / FIXME）
 - `tests/test_maintenance_hygiene.py::test_no_debug_statements`（不许留 console.log / debugger / print）
+- `tests/test_agent_integration.py`（各 agent 入口一致、`AGENTS.md` < 32 KiB、`CLAUDE.md` < 200 行、常驻上下文 < 16 KiB）

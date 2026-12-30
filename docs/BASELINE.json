@@ -57,16 +57,33 @@
     "blog:title"
   ],
   "protected_hashes": {
-    "AGENTS.md": "a0744dfa58139752d84ea02e6f2b27dc23836d1465b0695ecb2b3828df047a65",
-    "docs/AI_MAINTENANCE.md": "acac44cc6c3231f53f625be4c8252f98d5d4e5bc529f2e04a735a38d51298355",
+    ".claude/agents/layout-reviewer.md": "962287de24f092e7ad2a26d602f510674b0db394b76a53b2e1afec66c8c42057",
+    ".claude/agents/repo-auditor.md": "503d7df93f9ac224e434d050df745eb6989d6ebf63c0096f4722dc1e06cbe6d2",
+    ".claude/rules/backend.md": "378b9ed7d17de4603e2d2d8f434de6cb3f5062ef32f656b9c7c8f84cb57defa4",
+    ".claude/rules/frontend.md": "c9469b857d96f20696bc8e490bd36d9f26bd216c41fce0b684d6c77136a1b69c",
+    ".claude/rules/tests.md": "30f211e509d85f5620fb8a89a8a76ae9ac78117304074e6f3f49808cbcb3b8b7",
+    ".claude/settings.json": "2c6e146c42df7a16a2aca42aa4c11202f8c0b2112e87d2caae927ed1760f5b68",
+    ".claude/skills/layout-change/SKILL.md": "71c2895bb7e3faf6fd7a2e3feef9b1e68720c36f517a83aef5a3110912eb3bdd",
+    ".claude/skills/repo-audit/SKILL.md": "be91e16ccdde50c831f7e90fd1b1ccc369be1c216c3aef17ec971958ea76dce2",
+    ".claude/skills/verify-repo/SKILL.md": "6e54bd876ba33330a69448eb6fffbd80140d023a1bf5495801a9696cd9893f96",
+    ".cursor/rules/frontend.mdc": "cc8a638ff69971091d486948c70b2fd4a0d748c5411a6548b1107eb89107435b",
+    ".cursor/rules/project.mdc": "d033a66ecbcfdc9694ff155820edf98d948d4a0b0db4e341a237fbdf0c5f0c4c",
+    ".gemini/settings.json": "ae14aadd9677fafa18436e6e72c805421e4e1bcfb45863e03bb94da0df048687",
+    ".github/copilot-instructions.md": "af471d2ea42f0f0dbee5e027c0905ed0f6c3843e6d601274a92fb98cff9916d9",
+    "AGENTS.md": "f2e082661a1b13d090437f203b868c6eeb8d529da4e96e57c03ce6c49a6c717b",
+    "CLAUDE.md": "734435ec5a27f6dda356a9fe6754e2e6f7b2f17e075a87f98438ceafd661f754",
+    "docs/AI_MAINTENANCE.md": "10156a0209bf99017a1f12ce02690b82bff009ee0626a37d795990aa17714056",
     "pyproject.toml": "8c65d883a19f785849ddd11923f1e6348ba9476f529bf450206cc5e69f3496f9",
     "scripts/api_map.py": "74b217f1c1a05f417ed3043f15d5e1205094e1d02c3828eecb9a6e67b0cc3a2d",
-    "scripts/audit_repo.py": "807afecfc22f1352ad30545a19fcc111c22bbe7c5c21fee725943ab83d76f17a",
+    "scripts/audit_repo.py": "80b3642d73af204d7c98eede2e98c669c0996a7947f0d438a00484e46759ed96",
     "scripts/check_all.sh": "03dd07b78a4f7ad1e3d7ec5aafade141b9517ac03114eb7f10005689b96e19e6",
-    "scripts/repo_map.py": "93a2c3faf63cb19b54de883a6be3496b90e33f215eea977293ccea6af1f62182",
+    "scripts/repo_map.py": "ffc15028b19d828c15137e97e907652385ab94816fe8a6b0cf49aadaf23dc0a7",
     "server/app/page_hooks.py": "a222d42ee8ec26b4c2db17d4ed5e7ccf4091f3d36b4afe290edde9b5fa7d95f3",
+    "server/static/AGENTS.md": "3cf93f4f455f9f9861dd9547575c490e5bdbafaa369bce175c398f4ed10d51e9",
+    "tests/_helpers.py": "675dc49b57136961fbbf57032ae0056e28c8e7d5d488859ec1362eb56150e0fe",
     "tests/conftest.py": "b1a0d174c3a59643157e367d540cd4066fa1e6c4f22a33a1015f98d2e761492e",
-    "tests/test_guard_integrity.py": "14f63e573b47270aae1ba2ad54b8157232983ad1a92e3b508ba30845d489b52b",
+    "tests/test_agent_integration.py": "04a530f1fe14847cf710e29b4eb7d922cbd1b5f86054df16c883422a46123c63",
+    "tests/test_guard_integrity.py": "24dfcb109c185360a85876c8b5f301be264e4f7f762e499b05ec35ac683cb507",
     "tests/test_maintenance_hygiene.py": "f59c9a3816695e56046caeb258d41eacf5e2259d432d3fe9f68df485ca2e2cae",
     "tests/test_static_integrity.py": "74244e980c240df15a97a1151c91d1b780a069f640793ec3320841f29f879e7e"
   },
@@ -231,6 +248,22 @@
     "shared/world.svg"
   ],
   "tests": {
+    "test_agent_integration.py": {
+      "asserts": 41,
+      "tests": [
+        "test_agent_files_reference_existing_paths",
+        "test_agents_md_under_codex_limit",
+        "test_always_loaded_context_budget",
+        "test_claude_agents_have_valid_frontmatter",
+        "test_claude_md_imports_agents_and_is_short",
+        "test_claude_rules_are_path_scoped",
+        "test_claude_settings_allow_checks_and_deny_guards",
+        "test_copilot_and_gemini_pointers",
+        "test_cursor_rules_frontmatter_and_budget",
+        "test_skills_have_valid_frontmatter",
+        "test_static_agents_md_exists_and_is_scoped"
+      ]
+    },
     "test_auth_and_rbac.py": {
       "asserts": 36,
       "tests": [

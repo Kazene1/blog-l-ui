@@ -13,6 +13,20 @@
 bash scripts/check_all.sh   # 全量检查：ruff + compileall + pytest + node + bash -n + 生成文档校验 + 仓库审计 + diff --check
 ```
 
+## 各 Agent 入口与上下文预算
+
+同一个仓库会被 Arena Agent、Claude Code、Cursor、Copilot、Gemini CLI 等工具读。规则只有一份（`AGENTS.md`），其余都是指向它的入口：
+
+| 工具 | 入口文件 | 说明 |
+| --- | --- | --- |
+| Arena Agent / Codex / Cursor / Copilot / Gemini CLI | `AGENTS.md` | 唯一规则源；改前端时还会读 `server/static/AGENTS.md`（最近的规则优先） |
+| Claude Code | `CLAUDE.md` → `.claude/` | 首行 `@AGENTS.md`；`.claude/skills/` 按需加载流程，`.claude/rules/` 按路径加载规则，`.claude/agents/` 只读子代理，`.claude/settings.json` 用权限强制（不许直接改 `docs/BASELINE.json`、`rm -rf /`、强制 push） |
+| Cursor | `.cursor/rules/*.mdc` | `project.mdc` 常驻（短），`frontend.mdc` 按 `server/static/**` 自动附带 |
+| GitHub Copilot | `.github/copilot-instructions.md` | 短指针 + 硬性边界 |
+| Gemini CLI | `.gemini/settings.json` | `context.fileName = AGENTS.md` |
+
+上下文预算（`tests/test_agent_integration.py` 会查）：`AGENTS.md` < 32 KiB（Codex 截断线）、`CLAUDE.md` < 200 行、单个 `SKILL.md` < 500 行、常驻上下文（AGENTS.md + CLAUDE.md + 嵌套 AGENTS.md + alwaysApply 规则）合计 < 16 KiB。新规则写进 `AGENTS.md`；只在部分目录生效的写 `.claude/rules/*.md`（带 `paths:`）；多步流程写 skill。
+
 ## 改哪里查哪里
 
 | 需求 | 主要文件 | 改完必做 |
@@ -26,6 +40,7 @@ bash scripts/check_all.sh   # 全量检查：ruff + compileall + pytest + node +
 | 数据库 / 迁移 | `server/app/db.py` | `pytest -q` |
 | 安装 / 部署 | `install.sh`、`scripts/l-ui.sh`、`scripts/uninstall.sh` | `bash -n` |
 | 改目录结构 / 加模块 | 先更新 `docs/REPO_MAP.md`（`python3 scripts/repo_map.py`） | `check_all.sh` |
+| 改 agent 入口（`CLAUDE.md` / `.claude/` / `.cursor/` / `.github/` / `.gemini/`） | 改完同步 `AGENTS.md` 的入口表 | `pytest -k agent_integration` |
 | 确实要删功能 / 测试 / 守卫文件 | `python3 scripts/audit_repo.py --update-baseline` + PR 里写清删了什么、为什么 | `check_all.sh` |
 
 ## 改完必须做（Definition of Done）
