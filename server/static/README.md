@@ -30,3 +30,10 @@
 4. **缓存刷新**：改完 JS / CSS 后，把 `admin/index.html` 或 `blog/index.html` 里对应 `?v=` 版本号一起更新，否则浏览器会继续用旧缓存。
 5. **不要引入第二套主题或“旧版兼容”分支**：主题切换只走 `shared/theme.js` 的 `data-theme` / `data-palette`；配色表只在 `shared/m3.css` 的 `html[data-palette="…"]` 块里；接口字段保持当前嵌套结构（`blog` / `admin` 两个独立入口）。
 6. **不要新建覆盖层 CSS**：补充样式写进现有文件；后台的三个补充文件只放布局与可访问性规则。
+## 改博客 / 后台界面时，后端接线在哪里
+
+- 首屏注入（标题、作者资料、公告、备案号、`window.__SITE_BOOT__`）全部列在 `server/app/page_hooks.py`，
+  每个 hook 的 `targets` 必须仍存在于对应 `index.html`；改布局后跑
+  `pytest -q tests/test_static_integrity.py -k page_render_hooks`。
+- 前端调用的接口与后端模块的对应关系见 `docs/API_MAP.md`（`python3 scripts/api_map.py` 重新生成）。
+- 新首帧数据请放进 `window.__SITE_BOOT__`，由 `blog.js` / `admin.js` 渲染，不要新增字符串替换。

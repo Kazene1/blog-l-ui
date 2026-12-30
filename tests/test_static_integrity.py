@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import importlib.util
 import re
 from collections import Counter
 from pathlib import Path
@@ -137,3 +138,95 @@ def test_single_theme_layer_per_surface():
     assert admin.count("Admin Flat 主题（后台唯一视觉皮肤") == 1
     assert blog.count('[data-theme="dark"] body.blog-body {') == 1
     assert admin.count('html[data-theme="dark"] body.admin-body {') == 1
+
+
+def _route_paths() -> list[str]:
+    def walk(routes, prefix=""):
+        for r in routes:
+            if hasattr(r, "original_router"):
+                p = prefix + (getattr(getattr(r, "include_context", None), "prefix", "") or "")
+                yield from walk(r.original_router.routes, p)
+            elif hasattr(r, "methods") and hasattr(r, "path"):
+                yield prefix + r.path
+
+    return sorted(set(walk(main.app.routes)))
+
+
+def _path_matches(pattern: str, concrete: str) -> bool:
+    pat = pattern.strip("/").split("/")
+    con = concrete.strip("/").split("/")
+    if len(pat) != len(con):
+        return False
+    return all((p.startswith("{") and p.endswith("}")) or p == c for p, c in zip(pat, con))
+
+
+def test_page_render_hooks_exist_in_templates():
+    """改博客 / 后台 HTML 布局时，服务端首屏注入点必须仍然找得到模板标记。"""
+    from app import page_hooks
+
+    blog_tpl = (STATIC_ROOT / "blog" / "index.html").read_text(encoding="utf-8")
+    admin_tpl = (STATIC_ROOT / "admin" / "index.html").read_text(encoding="utf-8")
+    missing = page_hooks.check_targets(page_hooks.BLOG_HOOKS, blog_tpl)
+    missing += page_hooks.check_targets(page_hooks.ADMIN_HOOKS, admin_tpl)
+    assert missing == [], "首屏注入点找不到模板标记：" + "；".join(missing)
+    names = [h.name for h in page_hooks.BLOG_HOOKS + page_hooks.ADMIN_HOOKS]
+    assert len(names) == len(set(names)), "page_hooks 里有重名 hook"
+    blog_js = (STATIC_ROOT / "blog" / "blog.js").read_text(encoding="utf-8")
+    assert "window.__SITE_BOOT__" in blog_js, "blog.js 必须读取首帧数据 window.__SITE_BOOT__"
+
+
+def test_static_js_api_calls_exist():
+    """前端脚本里写死的 /api/... 必须都能在 FastAPI 路由里找到。"""
+    paths = _route_paths()
+    literal_re = re.compile(r"/api/[A-Za-z0-9_\-./]*(?:\$\{[^}]*\}[A-Za-z0-9_\-./]*)*")
+    script_re = re.compile(r"<script\b[^>]*>(.*?)</script>", re.S | re.I)
+    bad: list[str] = []
+    for path in sorted(STATIC_ROOT.rglob("*")):
+        if path.suffix == ".js":
+            sources = [path.read_text(encoding="utf-8", errors="ignore")]
+        elif path.suffix == ".html":
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            sources = script_re.findall(text)
+        else:
+            continue
+        for src in sources:
+            for m in literal_re.finditer(src):
+                literal = m.group(0)
+                concrete = re.sub(r"\$\{[^}]*\}", "x", literal) if "${" in literal else literal
+                concrete = concrete.split("?")[0]
+                if concrete.endswith("/"):
+                    concrete += "x"
+                if not any(_path_matches(p, concrete) for p in paths):
+                    bad.append(f"{path.name}: {literal}")
+    assert bad == [], "前端调用了不存在的 API：" + "；".join(bad[:10])
+
+
+def test_api_map_up_to_date():
+    """docs/API_MAP.md 由 scripts/api_map.py 生成，改完前端 / 后端后要重新生成。"""
+    spec = importlib.util.spec_from_file_location("api_map", REPO_ROOT / "scripts" / "api_map.py")
+    module = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(module)
+    current = (REPO_ROOT / "docs" / "API_MAP.md").read_text(encoding="utf-8")
+    assert current == module.build_markdown(), "docs/API_MAP.md 已过期：python3 scripts/api_map.py"
+
+
+def test_frontend_id_references_exist():
+    """blog.js / admin.js 按 id 找的元素必须仍在对应 index.html 里（或由脚本自己创建）。"""
+    pairs = (("blog/blog.js", "blog/index.html"), ("admin/admin.js", "admin/index.html"))
+    ref_re = re.compile(
+        r"""\$\('#([A-Za-z0-9_-]+)'\)|getElementById\('([A-Za-z0-9_-]+)'\)|querySelector\(\'#([A-Za-z0-9_-]+)"""
+    )
+    created_re = re.compile(
+        r"""\.id\s*=\s*['"]([A-Za-z0-9_-]+)['"]|\bid="([A-Za-z0-9_-]+)"|id:\s*['"]([A-Za-z0-9_-]+)['"]"""
+    )
+    bad: list[str] = []
+    for js_rel, tpl_rel in pairs:
+        js = (STATIC_ROOT / js_rel).read_text(encoding="utf-8")
+        tpl_ids = set(re.findall(r'id="([A-Za-z0-9_-]+)"', (STATIC_ROOT / tpl_rel).read_text(encoding="utf-8")))
+        created = {m for tup in created_re.findall(js) for m in tup if m}
+        for tup in ref_re.findall(js):
+            el = next((m for m in tup if m), "")
+            if el and el not in tpl_ids and el not in created:
+                bad.append(f"{js_rel}: #{el}")
+    assert bad == [], "前端脚本引用的 id 在模板里找不到：" + "；".join(sorted(set(bad))[:10])

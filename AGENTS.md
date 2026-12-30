@@ -11,6 +11,19 @@
 - 已经删除的东西不要再加回来：旧 M3 博客主题、`admin/flat.css`、`.flat-admin` 皮肤类、`myblog-theme` / `myblog-admin-theme` 旧 localStorage 键。
 - 配色表只在 `server/static/shared/m3.css` 的 `html[data-palette="…"]` 块里维护；`shared/theme.js` 的 `PALETTES` 只用于对话框色块。
 
+## 改博客界面布局时，后端功能怎么接上
+
+1. **首屏注入只有一个接线表：`server/app/page_hooks.py`**。
+   改 `server/static/blog/index.html` 的布局时，先保住每个 hook 的 `targets`（id / 标签结构），
+   或同步更新 hook 里的标记。跑 `pytest -q tests/test_static_integrity.py -k page_render_hooks`
+   会立刻指出哪一处断了（标题 / 作者名 / 性别 / 简介 / 公告 / 头像 / 头像框 / 备案号 / 首帧数据）。
+2. **首帧数据优先走 `window.__SITE_BOOT__`**：新字段放进 `main.py` 的 `boot` 字典，由 `blog.js`
+   读取并渲染；不要为它新增字符串替换。
+3. **接口调用查 `docs/API_MAP.md`**：每个 `/api/...` 对应哪个后端模块、哪个前端文件在调，一目了然。
+   改完前端 / 后端后运行 `python3 scripts/api_map.py` 重新生成；`test_api_map_up_to_date` 会检查文档是否过期。
+4. 前端调用的 `/api/...` 必须存在：`test_static_js_api_calls_exist` 会拦截写错的路径。
+5. 改布局时如果确实删掉了某个首屏功能，请同时删掉 `page_hooks.py` 里对应 hook 和 `main.py` 里只为它准备的上下文字段，不要留着不生效的注入。
+
 ## 改前端资源
 
 - 改完 CSS / JS 后，同步更新 `blog/index.html` 或 `admin/index.html` 里对应资源的 `?v=` 查询串，否则浏览器会用旧缓存。

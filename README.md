@@ -439,13 +439,17 @@ pytest
 ```text
 install.sh                 # 安装、依赖与部署流程
 pyproject.toml             # Ruff（兼容 Python 3.9）与 Pytest 配置
+AGENTS.md                  # 给 AI 维护者的约定（改界面时先看）
+docs/
+  API_MAP.md               # 前端 ↔ 后端接线图（scripts/api_map.py 生成，勿手改）
 scripts/
+  api_map.py               # 生成 docs/API_MAP.md
   l-ui.sh                  # SSH 运维命令
   reset_admin_password.py  # 交互式密码重置 / 应急恢复
   uninstall.sh             # 卸载
   site_apply.sh            # root 助手：应用域名与 TLS 配置
 server/
-  app/                     # FastAPI 应用、路由、中间件与业务模块
+  app/                     # FastAPI 应用、路由、中间件与业务模块（page_hooks.py = 首屏注入接线表）
   static/
     README.md              # 前端分层与改 UI 的规则（改样式前先看）
     admin/                 # 后台界面
