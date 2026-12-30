@@ -92,10 +92,6 @@ def _lookup_ipapi_co_profile(ip: str) -> dict:
         return {}
 
 
-def _lookup_ipapi_co(ip: str) -> str:
-    return str(_lookup_ipapi_co_profile(ip).get("country_code") or "")
-
-
 def _geo_lookup_enabled() -> bool:
     try:
         from .common import get_setting
@@ -117,11 +113,6 @@ def lookup_profile(ip: str) -> dict:
     if not _geo_lookup_enabled():
         return {}
     return _lookup_ipapi_co_profile(str(addr))
-
-
-def lookup_country_code(ip: str) -> str:
-    """本地策略 + 外网查询。返回 ISO 3166-1 alpha-2（大写）；'LAN'=内网；'??'=未知。"""
-    return str(lookup_profile(ip).get("country_code") or "??")
 
 
 def cached_country(conn, ip: str) -> str:

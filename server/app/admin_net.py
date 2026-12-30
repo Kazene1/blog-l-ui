@@ -46,12 +46,6 @@ class XrayConfirmPayload(BaseModel):
     confirm: bool = False
 
 
-@router.get("/net/disclaimer")
-async def get_disclaimer(request: Request):
-    common.require_cap(request, "network")
-    return {"text": DISCLAIMER, "supported": ["http", "https", "socks5", "socks5h"]}
-
-
 @router.get("/net/proxy")
 async def get_proxy(request: Request):
     user = common.require_cap(request, "network")
@@ -214,13 +208,6 @@ async def xray_stop(request: Request):
     return await _xray_call(xray.stop)
 
 
-@router.post("/xray/restart")
-async def xray_restart(request: Request):
-    common.require_cap(request, "network")
-    await _xray_call(xray.stop)
-    return await _xray_call(xray.start)
-
-
 @router.post("/xray/uninstall")
 async def xray_uninstall(payload: XrayConfirmPayload, request: Request):
     common.require_full_admin(request)
@@ -241,17 +228,6 @@ async def xray_uninstall(payload: XrayConfirmPayload, request: Request):
         common.set_setting("tg_proxy_url", "")
     common.set_setting("xray_autostart", "0")
     return await _xray_call(xray.uninstall)
-
-
-@router.get("/xray/log")
-async def xray_log(request: Request, lines: int = 40):
-    common.require_cap(request, "network")
-    lines = min(200, max(1, lines))
-    try:
-        raw = (xray.LOGFILE.read_text(encoding="utf-8", errors="ignore") if xray.LOGFILE.exists() else "")
-    except Exception:
-        raw = ""
-    return {"log": "\n".join(raw.strip().splitlines()[-lines:])}
 
 
 @router.post("/xray/test")

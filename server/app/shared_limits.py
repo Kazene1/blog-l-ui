@@ -1,13 +1,13 @@
 """跨进程固定窗口限流。
 
-为什么不继续只用 ``limits.SlidingWindow``：
+为什么不继续只用进程内滑动窗口计数：
 - 它把计数放在 Python 进程内存里；uvicorn ``--workers > 1`` 或容器多副本时，
   每个进程各算一份，登录 / 留言 / Passkey begin 的实际阈值会被成倍放大。
 - 这里用 SQLite 的 ``INSERT ... ON CONFLICT DO UPDATE`` 做原子计数，固定窗口
   （bucket = floor(now / window)）换取跨进程一致性；对登录、留言这类低频操作
   开销可以忽略。
 
-语义与 ``SlidingWindow`` 的差别：这是固定窗口，窗口边界处最多允许两倍瞬时
+语义与进程内滑动窗口计数的差别：这是固定窗口，窗口边界处最多允许两倍瞬时
 流量。限流是防滥用的第一道闸，不是精确计费，因此接受这个取舍。
 """
 from __future__ import annotations

@@ -126,8 +126,8 @@ def reset_state() -> None:
         main._visit_flush_backoff_until = 0.0
     main._risk_cache.update({"ts": 0.0, "ver": -1, "cfg": None})
     if hasattr(main, "_home_html_cache"):
-        main._home_html_cache["ts"] = 0.0
-        main._home_html_cache["html"] = ""
+        main._home_html_cache["expires"] = 0.0
+        main._home_html_cache["page"] = ""
     public._VIEWED._items.clear() if hasattr(public._VIEWED, "_items") else None
     common.invalidate_settings_cache()
     cors.invalidate_cache()

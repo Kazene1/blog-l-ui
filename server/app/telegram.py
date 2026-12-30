@@ -161,9 +161,6 @@ class TelegramClient:
     async def delete_message(self, chat_id: str, message_id: int) -> None:
         await self._request("deleteMessage", data={"chat_id": chat_id, "message_id": int(message_id)})
 
-    async def send_message(self, chat_id: str, text: str) -> dict:
-        return await self._request("sendMessage", data={"chat_id": chat_id, "text": text[:4000]})
-
     async def get_file(self, file_id: str) -> dict:
         return await self._request("getFile", data={"file_id": file_id})
 

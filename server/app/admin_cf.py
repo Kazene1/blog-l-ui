@@ -34,10 +34,6 @@ class BindHostPayload(BaseModel):
 class BindPayload(BaseModel):
     target: str = Field(default="", max_length=253)   # IP 或 CNAME 目标；留空 = 用探测到的公网 IP
     hosts: Optional[list[BindHostPayload]] = Field(default=None, min_length=1, max_length=2)
-    # Legacy flat inputs from older cached admin UIs.
-    proxied: Optional[bool] = None
-    ssl_mode: str = Field(default="", max_length=12)
-    always_https: Optional[bool] = None
 
 
 def _token() -> str:
@@ -101,13 +97,16 @@ def _bind_specs(payload: BindPayload, cfg: site_config.SiteConfig) -> list[dict]
                 "always_https": item.always_https if proxied else None,
             })
         return specs
+    # 未指定 hosts 时按「站点与访问」里保存的当前设置逐个域名绑定。
     for _key, _label, domain in cfg.domains():
-        proxied = payload.proxied if payload.proxied is not None else domain.cf_proxy
+        if not domain.host:
+            continue
+        proxied = domain.cf_proxy
         specs.append({
             "host": domain.host,
             "proxied": proxied,
-            "ssl_mode": ((payload.ssl_mode or domain.cf_ssl_mode or "").strip().lower() if proxied else ""),
-            "always_https": (payload.always_https if payload.always_https is not None else domain.cf_always_https) if proxied else None,
+            "ssl_mode": (domain.cf_ssl_mode or "").strip().lower() if proxied else "",
+            "always_https": domain.cf_always_https if proxied else None,
         })
     return specs
 
@@ -140,12 +139,6 @@ async def cf_status(request: Request, key: Optional[str] = None):
         for k, label, domain in cfg.domains()
     ]
     data["conflicts"] = _zone_conflicts(cfg, data.get("hosts") or [])
-    data["site"] = {
-        "blog_host": cfg.blog.host,
-        "admin_host": cfg.admin.host,
-        "cf_proxy": cfg.blog.cf_proxy,
-        "tls_mode": cfg.blog.tls_mode,
-    }
     return data
 
 

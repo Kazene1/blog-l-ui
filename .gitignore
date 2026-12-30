@@ -12,3 +12,6 @@ venv/
 htmlcov/
 .DS_Store
 server/static/build/
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/*.local.md

@@ -421,7 +421,13 @@ MYBLOG_HOME="$PWD/data/devhome" MYBLOG_DEV=1 PYTHONPATH=server \
 
 打开 `http://127.0.0.1:8080/admin/` 初始化本地开发站点；数据写入 `data/devhome/`，不会覆盖生产 `/opt/myblog`。开发环境不要绑定 `0.0.0.0` 暴露到不可信网络。
 
-常用静态检查与测试：
+改完仓库后跑一次全量检查（推荐）：
+
+```bash
+bash scripts/check_all.sh
+```
+
+它依次执行下面的全部检查：
 
 ```bash
 python -m compileall -q server/app scripts
@@ -430,6 +436,9 @@ bash -n install.sh scripts/*.sh
 git diff --check
 ruff check server/app scripts tests
 pytest
+python3 scripts/api_map.py --check
+python3 scripts/repo_map.py --check
+python3 scripts/audit_repo.py --check
 ```
 
 ---
@@ -439,16 +448,32 @@ pytest
 ```text
 install.sh                 # 安装、依赖与部署流程
 pyproject.toml             # Ruff（兼容 Python 3.9）与 Pytest 配置
+AGENTS.md                  # 给 AI 维护者的约定（唯一规则源，改界面时先看）
+CLAUDE.md                  # Claude Code 入口（首行 @AGENTS.md）
+.claude/                   # Claude 的 skills / rules / agents / settings（权限强制）
+.cursor/rules/*.mdc        # Cursor 规则（project 常驻，frontend 按路径）
+.github/copilot-instructions.md  # Copilot 指令（指向 AGENTS.md）
+.gemini/settings.json      # Gemini CLI 指向 AGENTS.md
 docs/
-  archive/                 # 历史审计与安全复查报告归档
+  API_MAP.md               # 前端 ↔ 后端接线图（scripts/api_map.py 生成，勿手改）
+  AI_MAINTENANCE.md        # AI 维护手册：改哪里、怎么验证、禁止事项
+  REPO_MAP.md              # 仓库速览（scripts/repo_map.py 生成，勿手改）
+  STATE.md                 # 当前状态 / 交接记录（每次收工更新）
+  BASELINE.json            # 功能 / 测试 / 守卫文件清单（scripts/audit_repo.py 生成）
 scripts/
+  api_map.py               # 生成 docs/API_MAP.md
+  check_all.sh             # 全量检查（改完跑这一个）
+  repo_map.py              # 生成 docs/REPO_MAP.md
+  audit_repo.py            # 仓库审计：防止删功能 / 删测试 / 删守卫
   l-ui.sh                  # SSH 运维命令
   reset_admin_password.py  # 交互式密码重置 / 应急恢复
   uninstall.sh             # 卸载
   site_apply.sh            # root 助手：应用域名与 TLS 配置
 server/
-  app/                     # FastAPI 应用、路由、中间件与业务模块
+  app/                     # FastAPI 应用、路由、中间件与业务模块（page_hooks.py = 首屏注入接线表）
   static/
+    README.md              # 前端分层与改 UI 的规则（改样式前先看）
+    AGENTS.md              # 前端目录的嵌套规则（改静态资源时先读）
     admin/                 # 后台界面
     blog/                  # 博客前台
     shared/                # 共用样式、脚本、图标、字体

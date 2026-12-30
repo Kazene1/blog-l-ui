@@ -50,6 +50,7 @@ const fmtDayShort = (isoDay) => { const [, m, d] = String(isoDay).split('-'); re
 
 /* ---------- 主题（亮 / 暗 / 跟随设备，见 shared/theme.js） ---------- */
 const theme = window.ThemeEngine;
+let appVersion = '';
 
 /* ---------- API ---------- */
 class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
@@ -4277,7 +4278,7 @@ async function loadSettings(force = false) {
     applyAboutForm(s);
     $('#infoBlogHost').textContent = s.blog_host || '（当前由安装脚本写入的域名生效）';
     $('#infoAdminHost').textContent = s.admin_host || '（同上）';
-    $('#infoVersion').textContent = 'v' + '1.0.0';
+    $('#infoVersion').textContent = appVersion ? 'v' + appVersion : '–';
     fillTurnstileSettings(s);
     fillCommentSettings(s);
     renderBackupMeta(s);
@@ -4993,18 +4994,7 @@ function sitePayload() {
 }
 
 function domainConfigFromSnapshot(c, key) {
-  const d = c && c[key];
-  if (d && typeof d === 'object') return d;
-  // Legacy API snapshots stored the shared settings as flat fields.
-  return {
-    host: c && c[`${key}_host`] || '',
-    http_port: c && c.http_port || 80,
-    https_port: c && c.https_port || 443,
-    tls_mode: c && c.tls_mode || 'auto',
-    cf_proxy: !!(c && c.cf_proxy),
-    cf_ssl_mode: '',
-    cf_always_https: null,
-  };
+  return (c && c[key]) || {};
 }
 
 function fillDomainForm(prefix, d) {
@@ -6034,10 +6024,7 @@ if ($('#siteOriginCertClear')) {
 }
 
 /* ---------- Cloudflare 小黄云绑定 ---------- */
-let lastCfStatus = null;
-
 function renderCfStatus(data) {
-  lastCfStatus = data || null;
   const hint = $('#cfTokenHint');
   if (hint) {
     if (!data.token_set) hint.textContent = '还没有保存 Token。';
@@ -6601,6 +6588,7 @@ setTimeout(() => {
     setBootPhase('正在连接服务器…', 15);
     bootLog.info('→ GET /api/admin/status');
     const s = await api('/api/admin/status');
+    appVersion = s.version || '';
     bootLog.ok(`← /api/admin/status 响应：setup_done=${s.setup_done} version=${s.version || '?'} fts=${s.fts_mode || '?'}`);
     applySiteBrand(s.site_title);
     const setupTokenField = $('#setupTokenField');

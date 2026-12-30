@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(bash scripts/check_all.sh)",
+      "Bash(python3 scripts/api_map.py:*)",
+      "Bash(python3 scripts/repo_map.py:*)",
+      "Bash(python3 scripts/audit_repo.py:*)",
+      "Bash(python3 -m pytest:*)",
+      "Bash(ruff check:*)",
+      "Bash(node --check:*)",
+      "Bash(bash -n:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(rm -rf /)",
+      "Bash(rm -rf /*)",
+      "Bash(git push --force:*)",
+      "Write(./docs/BASELINE.json)",
+      "Edit(./docs/BASELINE.json)"
+    ]
+  }
+}

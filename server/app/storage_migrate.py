@@ -45,8 +45,6 @@ class MigrateJob:
         self.errors: list[str] = []
         self.error_count = 0
         self.summary = ""
-        self.started_at: Optional[float] = None
-        self.finished_at: Optional[float] = None
         self.cancel_requested = False
         self.tg_deleted = 0
         self.tg_delete_failed = 0
@@ -98,13 +96,6 @@ def _media_rows(storage: str):
 def _tg_binding() -> tuple[str, str]:
     s = common.get_settings_dict(["tg_bot_token", "tg_chat_id"])
     return s["tg_bot_token"].strip(), s["tg_chat_id"].strip()
-
-
-def _disk_free() -> int:
-    try:
-        return shutil.disk_usage(LOCAL_MEDIA_DIR).free
-    except OSError:
-        return 0
 
 
 def storage_info() -> dict:
@@ -226,7 +217,6 @@ async def start_migration(direction: str) -> dict:
     job.state = "running"
     job.total_items = plan["items"]
     job.total_bytes = plan["bytes"]
-    job.started_at = time.time()
     global _task
     task = asyncio.create_task(_run())
     _task = task
@@ -247,7 +237,6 @@ async def _run() -> None:
             if job.cancel_requested:
                 job.state = "cancelled"
                 job.summary = f"已取消：完成 {job.done_items}/{job.total_items} 个，失败 {job.error_count} 个"
-                job.finished_at = time.time()
                 return
             job.current = row["filename"] or f"#{row['id']}"
             try:
@@ -259,7 +248,6 @@ async def _run() -> None:
             except _Cancelled:
                 job.state = "cancelled"
                 job.summary = f"已取消：完成 {job.done_items}/{job.total_items} 个，失败 {job.error_count} 个"
-                job.finished_at = time.time()
                 return
             except Exception as e:  # 单文件失败：记录并继续，来源侧数据保留
                 job.error_count += 1
@@ -268,7 +256,6 @@ async def _run() -> None:
                 if len(job.errors) < MAX_ERRORS:
                     job.errors.append(f"{row['filename']}: {e}")
         job.current = ""
-        job.finished_at = time.time()
         if job.done_items == 0 and job.error_count:
             job.state = "failed"
             job.summary = f"迁移失败：{job.error_count} 个文件均未成功（来源侧数据已保留）"
@@ -279,7 +266,6 @@ async def _run() -> None:
     except Exception as e:
         job.state = "failed"
         job.summary = f"迁移中断：{e}"
-        job.finished_at = time.time()
         job.current = ""
 
 

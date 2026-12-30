@@ -137,8 +137,6 @@ STATUS_ENABLED=0
 BLOG_HOST=""
 ADMIN_HOST=""
 
-_json_escape() { python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))'; }
-
 write_status() {
   # 汇总步骤状态写入 STATUS_FILE；任何出错都不影响安装主流程
   [ "$DRY_RUN" = "1" ] && return 0

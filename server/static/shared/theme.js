@@ -4,7 +4,7 @@
    · 右上角按钮「点一下」直接切换（亮 → 暗 → 跟随设备），不弹菜单
    · 切换时从「右上角」以圆形扩散揭开新主题（View Transitions；
      不支持时退化为同一起点的圆形扩散遮罩，绝非硬切换）
-   · 模式存 localStorage：myblog-theme-mode（兼容旧键 myblog-theme / myblog-admin-theme）
+   · 模式存 localStorage：myblog-theme-mode
    ============================================================ */
 (function () {
   'use strict';
@@ -20,7 +20,6 @@
     { id: 'crimson', name: '绯红印记', color: '#C5221F' },
     { id: 'teal', name: '黛青碧波', color: '#00796B' }
   ];
-  var LEGACY_KEYS = ['myblog-theme', 'myblog-admin-theme'];
   var MODES = ['light', 'dark', 'system'];
   var LABELS = { light: '亮色', dark: '暗色', system: '跟随设备' };
   var ICON_NAMES = { light: 'sun', dark: 'moon', system: 'monitor' };
@@ -47,11 +46,6 @@
     var saved = null;
     try { saved = localStorage.getItem(KEY); } catch (e) { /* 隐私模式下忽略 */ }
     if (isValid(saved)) return saved;
-    for (var i = 0; i < LEGACY_KEYS.length; i += 1) {
-      var old = null;
-      try { old = localStorage.getItem(LEGACY_KEYS[i]); } catch (e) { old = null; }
-      if (old === 'light' || old === 'dark') return old;
-    }
     return 'system';
   }
 

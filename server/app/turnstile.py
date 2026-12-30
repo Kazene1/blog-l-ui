@@ -54,11 +54,6 @@ def _int(value: str, default: int, lo: int, hi: int) -> int:
     return max(lo, min(hi, n))
 
 
-def keys_configured() -> bool:
-    s = _settings()
-    return bool((s["turnstile_site_key"] or "").strip() and (s["turnstile_secret"] or "").strip())
-
-
 _cfg_cache = {"ts": 0.0, "ver": -1, "cfg": None}
 
 

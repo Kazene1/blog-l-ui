@@ -80,27 +80,6 @@ def invalidate_cache() -> None:
     _cache["cfg"] = None
     _cache["ver"] = -1
     _cache["at"] = 0.0
-    _hosts_cache["at"] = 0.0
-
-
-_hosts_cache: dict = {"at": 0.0, "hosts": []}
-
-
-def site_hosts() -> list[str]:
-    """后台配置的博客 / 管理域名（缓存 10 秒，避免每个跨域请求都读文件）。"""
-    now = time.monotonic()
-    if now - _hosts_cache["at"] < CACHE_TTL:
-        return _hosts_cache["hosts"]
-    hosts: list[str] = []
-    try:
-        from . import site_config
-        cfg = site_config.load()
-        hosts = [h for h in (cfg.blog.host, cfg.admin.host) if h]
-    except Exception:
-        hosts = []
-    _hosts_cache["hosts"] = hosts
-    _hosts_cache["at"] = now
-    return hosts
 
 
 def safe_origin(value: str) -> str:
@@ -109,18 +88,6 @@ def safe_origin(value: str) -> str:
     if not raw or not re.fullmatch(r"[A-Za-z0-9.:/_~%\-]+", raw):
         return ""
     return raw
-
-
-def _split_host(value: str) -> tuple[str, int | None]:
-    raw = (value or "").strip().lower()
-    if "://" in raw:
-        parts = urlsplit(raw)
-        return parts.hostname or "", parts.port
-    host, _, port = raw.partition(":")
-    try:
-        return host, int(port) if port else None
-    except ValueError:
-        return host, None
 
 
 def same_origin(origin: str, target: str) -> bool:

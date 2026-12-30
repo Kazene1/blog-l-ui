@@ -1012,8 +1012,6 @@ function applyPostCustom(css, js) {
   // 用 CSS 嵌套把作者写的样式关在 #readerBody 里，避免影响整站
   styleEl.textContent = clean ? '#readerBody {\n' + clean + '\n}' : '';
 
-  const old = document.getElementById('postCustomJs');
-  if (old) old.remove();
   const code = String(js || '').trim();
   if (!code) return;
   // 双重保险：服务端已拦掉敏感 API，这里再把 cookie / 存储 / 网络请求的影子变量关死

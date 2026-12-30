@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from starlette.datastructures import Headers, MutableHeaders
 from urllib.parse import urlparse
 
-from . import admin_cf, admin_core, admin_health, admin_net, admin_passkeys, admin_posts, admin_sec, admin_site, admin_storage, archive_sync, cloudflare, comments, common, community, cors, db, geo, media_store, public, request_limits, security, site_config, site_guard, turnstile, xray
+from . import admin_cf, admin_core, admin_health, admin_net, admin_passkeys, admin_posts, admin_sec, admin_site, admin_storage, archive_sync, cloudflare, comments, common, community, cors, db, geo, media_store, page_hooks, public, request_limits, security, site_config, site_guard, turnstile, xray
 from .config import CONFIG, DEV_MODE, refresh as refresh_config
 from .image_types import is_display_image_mime
 from .limits import ExpiringSet
@@ -142,10 +142,6 @@ ADMIN_CSP = (
     "frame-src https://challenges.cloudflare.com; "
     "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 )
-
-
-def _trusted_cloudflare_scheme(scope, headers) -> str:
-    return common.trusted_cloudflare_scheme(_peer_ip(scope), headers)
 
 
 def _origin_ok(scope) -> bool:
@@ -903,7 +899,7 @@ class TurnstileMiddleware:
 
     # 文章、搜索、标签、统计、站点元信息都是访客数据；开了入口验证就一起挡住，
     # 否则没验证的脚本仍能直接读标签 / 统计 / 站点资料。
-    GATED_PREFIXES = ("/api/posts", "/api/search", "/api/tags", "/api/stats", "/api/site/meta", "/api/friends", "/api/albums", "/api/album", "/api/comments", "/api/visit/activity")
+    GATED_PREFIXES = ("/api/posts", "/api/tags", "/api/stats", "/api/site/meta", "/api/friends", "/api/albums", "/api/album", "/api/comments", "/api/visit/activity")
     SKIP_HTML_PREFIXES = ("/static", "/api", "/media")
     SKIP_HTML_EXACT = ("/favicon.ico", "/robots.txt", "/healthz")
     # 相册缩略图是页面上的图片资源，不是公开数据接口。一个相册页有几十张图，
@@ -1375,13 +1371,19 @@ def render_admin_index() -> HTMLResponse:
     tpl = _admin_template()
     if not tpl:
         return HTMLResponse("<h1>前端资源缺失</h1>", status_code=500)
-    title = _html.escape(public.get_site_title())
-    page = tpl.replace("我的博客", title)
+    ctx = {"title": _html.escape(public.get_site_title())}
+    page = tpl
+    for hook in page_hooks.ADMIN_HOOKS:
+        page = hook.apply(page, ctx)
     return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
 
 
 def render_blog_index() -> HTMLResponse:
-    """把管理员资料 / 备案信息直接渲染进首页（无闪烁），其余保持原静态页。"""
+    """把管理员资料 / 备案信息直接渲染进首页（无闪烁），其余保持原静态页。
+
+    具体注入哪些标记、各自对应模板里的哪段 HTML，统一写在 `page_hooks.py`；
+    改 `static/blog/index.html` 的布局时先看那里的 targets。
+    """
     tpl = _blog_template()
     if not tpl:
         return HTMLResponse("<h1>前端资源缺失</h1>", status_code=500)
@@ -1408,21 +1410,8 @@ def render_blog_index() -> HTMLResponse:
     frame = profile.get("frame") or {}
     frame_id = _html.escape(str(frame.get("id") or "none"))
     frame_css = frame.get("css") or ""
-    page = tpl
-    page = page.replace("<title>我的博客</title>", f"<title>{_html.escape(title)}</title>", 1)
-    page = page.replace("data-site-name>我的博客<", f"data-site-name>{_html.escape(title)}<")
-    page = re.sub(r'(id="authorName">)[^<]*(<)', lambda m, b=name: m.group(1) + b + m.group(2), page, count=1)
-    page = re.sub(r'(id="aboutName">)[^<]*(<)', lambda m, b=name: m.group(1) + b + m.group(2), page, count=1)
-    # 性别与公告也直接渲染进首屏：JS 只负责后续刷新，不会先藏后显示
-    gender_attr = " hidden" if not gender_label else ""
-    page = page.replace(
-        '<span class="profile-gender" id="authorGender" hidden></span>',
-        f'<span class="profile-gender" id="authorGender"{gender_attr}>{gender_label}</span>',
-    )
-    page = page.replace(
-        '<span class="profile-gender about-gender" id="aboutGender" hidden></span>',
-        f'<span class="profile-gender about-gender" id="aboutGender"{gender_attr}>{gender_label}</span>',
-    )
+
+    announcement_html = ""
     if announcement["enabled"]:
         announcement_html = (
             '<div class="announcement glass" id="announcement" role="status" aria-label="站点公告">'
@@ -1432,19 +1421,11 @@ def render_blog_index() -> HTMLResponse:
             '<button type="button" class="icon-btn small announcement-close" id="announcementClose" aria-label="关闭公告">'
             '<span data-icon="close" data-icon-class="sm"></span></button></div>'
         )
-        page = page.replace(
-            '      <div class="search-wrap">',
-            '      ' + announcement_html + '\n\n      <div class="search-wrap">',
-            1,
-        )
-    # 简介不再写死文案比较（改一次模板就失效），按 id 直接替换标签里的内容
-    for el_id in ("authorBio", "aboutBio"):
-        page = re.sub(rf'(id="{el_id}">)[^<]*(<)', lambda m, b=bio: m.group(1) + b + m.group(2), page, count=1)
-    page = page.replace('src="/static/shared/avatar-placeholder.jpg"', f'src="{avatar}"')
-    page = page.replace('data-avatar-frame="none"', f'data-avatar-frame="{frame_id}"')
-    extra = ""
+
+    frame_style = ""
     if frame_id == "custom" and frame_css:
-        extra += f'<style id="avatar-frame-custom-style">{frame_css}</style>'
+        frame_style = f'<style id="avatar-frame-custom-style">{frame_css}</style>'
+
     boot = {
         "site_title": title,
         "author": profile,
@@ -1461,30 +1442,40 @@ def render_blog_index() -> HTMLResponse:
     # tags case-insensitively, so escaping only lowercase '</' is bypassable with
     # values such as '</ScRiPt><script>…'. JavaScript decodes these JSON escapes.
     boot_json = json.dumps(boot, ensure_ascii=False).replace("<", "\\u003c")
-    extra += f'<script>window.__SITE_BOOT__ = {boot_json};</script>'
-    page = page.replace("</head>", extra + "\n</head>", 1)
+    boot_script = f"<script>window.__SITE_BOOT__ = {boot_json};</script>"
+
+    favicon_tag = ""
     # 自定义站点图标：按地址生成版本号破缓存；最终仍由 /favicon.ico 决定实际图标
     favicon_url = (home.get("favicon_url") or "").strip()
     if favicon_url.startswith(("/media/", "/static/", "http://", "https://")):
         # 仍走 /favicon.ico，媒体被删时后端会退回默认图标；版本号只用来破缓存
         ver = hashlib.sha1(favicon_url.encode("utf-8"), usedforsecurity=False).hexdigest()[:10]
-        page = page.replace(
-            '<link rel="icon" href="/favicon.ico">',
-            f'<link rel="icon" href="/favicon.ico?v={ver}">',
-            1,
-        )
+        favicon_tag = f'<link rel="icon" href="/favicon.ico?v={ver}">'
+
+    icp_html = ""
     if icp.get("enabled"):
         link = (f'<a class="footer-icp-link" id="siteIcp" href="{public.ICP_LINK}" '
                 f'target="_blank" rel="noopener noreferrer nofollow">{_html.escape(icp["number"])}</a>')
-        # 不能依赖页脚里的站点名还是默认值：上面的 data-site-name 已经统一替换成
-        # 当前站点标题了，按固定「我的博客」匹配会在自定义标题时静默失效，导致
-        # 首屏没有备案号（只能等 JS 拉 meta 再补）。这里直接匹配页脚结构。
-        page = re.sub(
-            r'(<span>© <span id="footYear">\d{4}</span> <b data-site-name>[^<]*</b>)(</span>)',
-            lambda m: m.group(1) + f'<span class="footer-icp"> · {link}</span>' + m.group(2),
-            page,
-            count=1,
-        )
+        icp_html = f'<span class="footer-icp"> · {link}</span>'
+
+    ctx = {
+        "title": _html.escape(title),
+        "name": name,
+        "bio": bio,
+        "avatar": avatar,
+        "gender_label": gender_label,
+        "gender_hidden": " hidden" if not gender_label else "",
+        "frame_id": frame_id,
+        "frame_style": frame_style,
+        "announcement_html": announcement_html,
+        "boot_script": boot_script,
+        "favicon_tag": favicon_tag,
+        "icp_html": icp_html,
+    }
+    page = tpl
+    for hook in page_hooks.BLOG_HOOKS:
+        page = hook.apply(page, ctx)
+
     # 页面首帧注入数据带短 TTL：保留后台修改后的快速可见性，同时避免热点首页反复读库和渲染。
     with _home_html_cache_lock:
         _home_html_cache["page"] = page

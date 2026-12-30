@@ -97,31 +97,6 @@ class SiteConfig:
     le_email: str = ""                  # ACME 邮箱（可选，两个域名共用）
     updated_at: str = ""
 
-    # Read-only aliases retained for older scripts and templates.
-    @property
-    def blog_host(self) -> str:
-        return self.blog.host
-
-    @property
-    def admin_host(self) -> str:
-        return self.admin.host
-
-    @property
-    def http_port(self) -> int:
-        return self.blog.http_port
-
-    @property
-    def https_port(self) -> int:
-        return self.blog.https_port
-
-    @property
-    def tls_mode(self) -> str:
-        return self.blog.tls_mode
-
-    @property
-    def cf_proxy(self) -> bool:
-        return self.blog.cf_proxy
-
     def domain(self, key: str) -> DomainConfig:
         return self.blog if key == "blog" else self.admin
 
@@ -274,19 +249,8 @@ def load() -> SiteConfig:
 
 
 def to_dict(cfg: SiteConfig) -> dict:
-    """Serialize the current nested shape and retain flat aliases for older readers."""
-    data = asdict(cfg)
-    data.update({
-        "blog_host": cfg.blog.host,
-        "admin_host": cfg.admin.host,
-        "app_port": cfg.app_port,
-        "http_port": cfg.blog.http_port,
-        "https_port": cfg.blog.https_port,
-        "tls_mode": cfg.blog.tls_mode,
-        "cf_proxy": cfg.blog.cf_proxy,
-        "le_email": cfg.le_email,
-    })
-    return data
+    """序列化当前嵌套结构（博客 / 后台两个入口各自独立）。"""
+    return asdict(cfg)
 
 
 def save(cfg: SiteConfig) -> None:
