@@ -206,14 +206,11 @@ table.data tbody tr:nth-child(4) { animation-delay: 60ms; }
 .ban-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
 .mono { font-family: var(--mono); font-size: 12px; }
 #archiveTarget { word-break: break-all; text-align: right; }
-.tag-ip { display: inline-flex; align-items: center; gap: 6px; }
 .reason-cell { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* —— 账号 —— */
 .bulk-bar { display: none; align-items: center; gap: 12px; padding: 10px 16px; border-radius: var(--r-lg); background: var(--md-secondary-container); color: var(--md-on-secondary-container); margin-bottom: 12px; font-size: 13px; flex-wrap: wrap; }
 .bulk-bar.show { display: flex; animation: fade-in var(--dur) var(--ease); }
-.role-pill { font-size: 11px; padding: 3px 10px; border-radius: var(--r-full); background: var(--md-surface-container-highest); }
-.role-pill.admin { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 .status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
 .status-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--md-success); }
 .status-dot.off::before { background: var(--md-outline); }
@@ -228,8 +225,6 @@ table.data tbody tr:nth-child(4) { animation-delay: 60ms; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--md-outline); flex: none; }
 .dot.ok { background: var(--md-success); }
 .dot.bad { background: var(--md-error); }
-
-.dialog-wide { max-width: 640px; }
 
 /* 视频链接提取：贴任意分享文案，识别 B 站 / YouTube ID */
 .video-link-dialog { max-width: 620px; }
@@ -692,18 +687,11 @@ table.data tbody tr:nth-child(4) { animation-delay: 60ms; }
 }
 .domain-callout > b { flex: none; color: var(--md-on-surface); }
 .domain-callout span b { color: var(--md-on-surface); }
-.scope-shared {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
-  margin: 4px 0 14px; padding-top: 14px;
-  border-top: 1px dashed var(--md-outline-variant);
-}
 .scope-shared-tag {
   flex: none; padding: 3px 9px; border-radius: var(--r-full);
   background: var(--md-surface-container-highest); color: var(--md-on-surface-variant);
   font-size: 10.5px; font-weight: 700; letter-spacing: .3px; white-space: nowrap;
 }
-.scope-shared p { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; font-size: 11.5px; line-height: 1.7; color: var(--md-on-surface-variant); }
-.scope-shared p b { font-size: 12.5px; color: var(--md-on-surface); }
 
 /* 分域配置：每张卡片里放自己的端口 / TLS / 小黄云 / CF 档位 */
 .domain-ports { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -937,7 +925,7 @@ table.data tbody tr:nth-child(4) { animation-delay: 60ms; }
 .audit-row.ok { border-left: 3px solid #2e7d32; }
 .audit-row.bad { border-left: 3px solid #c62828; }
 
-.textarea-box textarea, .field-box textarea {
+.field-box textarea {
   width: 100%; resize: vertical; min-height: 84px;
   border: none; background: transparent; color: inherit; font: inherit;
   font-family: var(--mono, ui-monospace, monospace); font-size: 12px; line-height: 1.7;
@@ -1114,7 +1102,6 @@ table.data tbody tr:nth-child(4) { animation-delay: 60ms; }
 
 .ai-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .ai-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--md-on-surface-variant); min-width: 0; }
-.ai-field-grow { grid-column: 1 / -1; }
 .ai-field-label { padding-left: 2px; }
 .ai-field select, .ai-field input, .ai-picker-btn {
   height: 38px; padding: 0 10px; border-radius: 10px; font-size: 13px;

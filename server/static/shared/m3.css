@@ -251,9 +251,6 @@ img, video { max-width: 100%; }
     inset 0 -1px 0 rgba(15, 23, 42, .035),
     var(--glass-shadow);
 }
-.card-flat { background: var(--md-surface-container); border-radius: var(--r-xl); }
-.card-outline { background: var(--md-surface); border: 1px solid var(--md-outline-variant); border-radius: var(--r-xl); }
-
 /* ============ 输入框（M3 filled field） ============ */
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field > label { font-size: 12px; font-weight: 500; color: var(--md-on-surface-variant); padding-left: 4px; }
@@ -365,8 +362,6 @@ table.data tbody tr:hover { background: color-mix(in srgb, var(--md-on-surface) 
 @keyframes fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes scale-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
-.anim-fade-up { animation: fade-up var(--dur-slow) var(--ease) both; }
-.anim-fade-in { animation: fade-in var(--dur) var(--ease) both; }
 .anim-scale-in { animation: scale-in var(--dur) var(--ease) both; }
 .stagger > * { animation: fade-up var(--dur-slow) var(--ease) both; }
 .stagger > *:nth-child(1) { animation-delay: .03s; } .stagger > *:nth-child(2) { animation-delay: .07s; }

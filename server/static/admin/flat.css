@@ -182,7 +182,6 @@ body.admin-body .btn-text { color: var(--md-primary); }
 body.admin-body .icon-btn { border-radius: 9px; }
 .flat-admin .filter-chip,
 .flat-admin .chip,
-.flat-admin .role-pill,
 .flat-admin .comment-admin-badge { border-radius: 7px; }
 .flat-admin .filter-chip.active { background: #EAF2FF; color: #1D4ED8; border-color: #C6D9F5; box-shadow: none; }
 .flat-admin .field-box,

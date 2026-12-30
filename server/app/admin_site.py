@@ -85,17 +85,6 @@ async def get_site(request: Request):
     return site_config.snapshot()
 
 
-@router.get("/site/caddyfile")
-async def get_caddyfile(request: Request):
-    common.require_cap(request, "site")
-    cfg = site_config.load()
-    return Response(
-        content=site_config.build_caddyfile(cfg),
-        media_type="text/plain; charset=utf-8",
-        headers={"Cache-Control": "no-store"},
-    )
-
-
 @router.put("/site")
 async def put_site(payload: SitePayload, request: Request):
     admin = common.require_cap(request, "site")
@@ -151,22 +140,6 @@ async def delete_origin_cert(request: Request):
     if origin_domains:
         detail = "当前 " + "、".join(origin_domains) + " 还是「④ 源站证书」：重新上传证书，或换成别的模式后再保存并应用，否则应用会被拦下（旧配置仍然生效）"
     return {"ok": True, "cert": site_config.origin_cert_info(), "detail": detail}
-
-
-@router.post("/site/apply")
-async def apply_site(request: Request):
-    admin = common.require_cap(request, "site")
-    cfg = site_config.load()
-    errors = site_config.validate(cfg)
-    if errors:
-        raise HTTPException(status_code=400, detail="；".join(errors))
-    if not site_config.helper_installed():
-        raise HTTPException(
-            status_code=409,
-            detail="还没安装 root 助手（重跑 install.sh，或在服务器执行 sudo bash <安装目录>/scripts/site_apply.sh）",
-        )
-    site_config.request_apply(admin.get("username", "admin"))
-    return {"ok": True, "detail": "已提交应用，几秒后刷新状态"}
 
 
 # ---------- 连通性测试 ----------

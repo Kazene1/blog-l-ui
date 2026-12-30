@@ -132,8 +132,6 @@ body {
 .search-bar input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 16px; height: 100%; }
 .search-bar input::-webkit-search-cancel-button { display: none; }
 .search-icon { color: var(--md-on-surface-variant); display: grid; place-items: center; }
-.search-meta { min-height: 20px; margin-top: 6px; padding-left: 6px; font-size: 12px; color: var(--md-on-surface-variant); }
-.search-meta:empty { display: none; }
 
 /* —— 标签栏 —— */
 .tag-bar { margin: -4px 0 18px; }
@@ -545,7 +543,6 @@ body {
   }
   .search-bar { height: 48px; padding: 0 8px 0 16px; border-radius: var(--r-lg); }
   .search-bar input { font-size: 16px; }
-  .search-meta { padding-left: 2px; margin-top: 4px; font-size: 11px; }
 
   .tag-bar { margin: -2px -16px 14px; padding: 0 16px; }
   .tag-scroll { padding: 2px 2px 4px; }
@@ -1142,7 +1139,6 @@ body.blog-body .search-bar input:focus,
 body.blog-body .search-bar input:focus-visible { outline: none; }
 body.blog-body .search-bar input::placeholder { color: var(--paper-faint); }
 body.blog-body .search-icon { color: var(--paper-soft); }
-body.blog-body .search-meta { color: var(--paper-faint); letter-spacing: .2px; }
 
 body.blog-body .tag-chip {
   height: 32px; padding: 0 12px; border-radius: 3px;

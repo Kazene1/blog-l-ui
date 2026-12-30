@@ -6034,10 +6034,7 @@ if ($('#siteOriginCertClear')) {
 }
 
 /* ---------- Cloudflare 小黄云绑定 ---------- */
-let lastCfStatus = null;
-
 function renderCfStatus(data) {
-  lastCfStatus = data || null;
   const hint = $('#cfTokenHint');
   if (hint) {
     if (!data.token_set) hint.textContent = '还没有保存 Token。';

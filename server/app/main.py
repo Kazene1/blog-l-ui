@@ -144,10 +144,6 @@ ADMIN_CSP = (
 )
 
 
-def _trusted_cloudflare_scheme(scope, headers) -> str:
-    return common.trusted_cloudflare_scheme(_peer_ip(scope), headers)
-
-
 def _origin_ok(scope) -> bool:
     """CSRF 兜底：带 Origin/Referer 的写请求必须是自己的域名。
 
@@ -903,7 +899,7 @@ class TurnstileMiddleware:
 
     # 文章、搜索、标签、统计、站点元信息都是访客数据；开了入口验证就一起挡住，
     # 否则没验证的脚本仍能直接读标签 / 统计 / 站点资料。
-    GATED_PREFIXES = ("/api/posts", "/api/search", "/api/tags", "/api/stats", "/api/site/meta", "/api/friends", "/api/albums", "/api/album", "/api/comments", "/api/visit/activity")
+    GATED_PREFIXES = ("/api/posts", "/api/tags", "/api/stats", "/api/site/meta", "/api/friends", "/api/albums", "/api/album", "/api/comments", "/api/visit/activity")
     SKIP_HTML_PREFIXES = ("/static", "/api", "/media")
     SKIP_HTML_EXACT = ("/favicon.ico", "/robots.txt", "/healthz")
     # 相册缩略图是页面上的图片资源，不是公开数据接口。一个相册页有几十张图，

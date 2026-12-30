@@ -91,7 +91,8 @@ def test_no_duplicate_api_routes():
     seen = Counter(walk(main.app.routes))
     dups = {k: v for k, v in seen.items() if v > 1}
     assert dups == {}, f"Duplicate routes: {dups}"
-    assert sum(seen.values()) >= 130
+    # Sanity floor: catches a broken include_router() that silently drops routes.
+    assert sum(seen.values()) >= 120
 
 
 def test_shared_window_callers_use_unique_namespaces():

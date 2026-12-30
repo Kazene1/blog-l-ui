@@ -15,7 +15,6 @@
   var BILI_PATH_TYPES = { video: true };
   var YT_PATH_TYPES = { shorts: true, embed: true, live: true, v: true, e: true };
   var BILI_ID = /^(BV[0-9A-Za-z]{10}|av[0-9]{1,12})$/i;
-  var YT_ID = /^[A-Za-z0-9_-]{11}$/;
 
   // 只抓包含已知视频站点的 URL，不会把普通 http 链接当视频。
   var URL_RE = /(?:https?:\/\/|\/\/)?(?:[a-z0-9-]+\.)*(?:youtube(?:-nocookie)?\.com|youtu\.be|bilibili\.com|b23\.tv|bili2233\.cn|bili22\.cn|bili23\.cn)(?::\d{1,5})?\/[^\s<>"'“”‘’（）()\[\]{}【】」』》〈〉,;|\u00b7\u2010-\u2015\u2022\u2026\u2212\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]+/ig;

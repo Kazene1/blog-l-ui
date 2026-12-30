@@ -439,8 +439,6 @@ pytest
 ```text
 install.sh                 # 安装、依赖与部署流程
 pyproject.toml             # Ruff（兼容 Python 3.9）与 Pytest 配置
-docs/
-  archive/                 # 历史审计与安全复查报告归档
 scripts/
   l-ui.sh                  # SSH 运维命令
   reset_admin_password.py  # 交互式密码重置 / 应急恢复
