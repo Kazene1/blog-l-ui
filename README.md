@@ -438,6 +438,7 @@ ruff check server/app scripts tests
 pytest
 python3 scripts/api_map.py --check
 python3 scripts/repo_map.py --check
+python3 scripts/audit_repo.py --check
 ```
 
 ---
@@ -453,10 +454,12 @@ docs/
   AI_MAINTENANCE.md        # AI 维护手册：改哪里、怎么验证、禁止事项
   REPO_MAP.md              # 仓库速览（scripts/repo_map.py 生成，勿手改）
   STATE.md                 # 当前状态 / 交接记录（每次收工更新）
+  BASELINE.json            # 功能 / 测试 / 守卫文件清单（scripts/audit_repo.py 生成）
 scripts/
   api_map.py               # 生成 docs/API_MAP.md
   check_all.sh             # 全量检查（改完跑这一个）
   repo_map.py              # 生成 docs/REPO_MAP.md
+  audit_repo.py            # 仓库审计：防止删功能 / 删测试 / 删守卫
   l-ui.sh                  # SSH 运维命令
   reset_admin_password.py  # 交互式密码重置 / 应急恢复
   uninstall.sh             # 卸载

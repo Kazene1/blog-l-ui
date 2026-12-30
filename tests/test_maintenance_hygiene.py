@@ -106,6 +106,7 @@ def test_check_all_script_covers_required_checks():
         "bash -n",
         "api_map.py --check",
         "repo_map.py --check",
+        "audit_repo.py --check",
         "git diff --check",
     )
     missing = [item for item in required if item not in script]

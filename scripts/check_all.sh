@@ -24,6 +24,9 @@ python3 scripts/api_map.py --check
 echo "== repo_map =="
 python3 scripts/repo_map.py --check
 
+echo "== audit =="
+python3 scripts/audit_repo.py --check
+
 if git rev-parse --git-dir >/dev/null 2>&1; then
   echo "== git diff --check =="
   git diff --check

@@ -159,6 +159,7 @@ def build_markdown() -> str:
         "| `API_MAP.md` | 前端 ↔ 后端接线图（`scripts/api_map.py` 生成） |",
         "| `AI_MAINTENANCE.md` | AI 维护手册：改哪里、怎么验证、禁止事项 |",
         "| `STATE.md` | 当前状态 / 交接记录（每次收工更新） |",
+        "| `BASELINE.json` | 功能 / 测试 / 守卫文件清单（`scripts/audit_repo.py` 生成） |",
         "| `REPO_MAP.md` | 本文件 |",
     ]
     return "\n".join(lines) + "\n"

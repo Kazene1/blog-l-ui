@@ -12,6 +12,7 @@
   - 单一主题层 + 删除旧版兼容分支（Phase 2）
   - `page_hooks.py` 首屏注入接线表 + API_MAP / 守卫测试（Phase 3）
   - 维护手册 / 仓库地图 / 交接文件 / `scripts/check_all.sh` + 半成品与史代码守卫测试（Phase 4）
+  - 仓库审计 `scripts/audit_repo.py` + `docs/BASELINE.json` + `tests/test_guard_integrity.py`（Phase 5）：删功能 / 删测试 / 改守卫会被拦住
 - 进行中：无
 - 下一步（可选）：
   - 如果继续改博客 UI，先读 `docs/AI_MAINTENANCE.md` 的「改哪里查哪里」，改完跑 `bash scripts/check_all.sh`
@@ -19,3 +20,4 @@
   - 改 `server/static/blog/index.html` 布局后，必须确认 `server/app/page_hooks.py` 的 `targets` 还在（`pytest -k page_render_hooks` 会查）
   - 新增接口后记得 `python3 scripts/api_map.py` 重新生成 `docs/API_MAP.md`
   - 改目录结构后记得 `python3 scripts/repo_map.py` 重新生成 `docs/REPO_MAP.md`
+  - 确实删了功能 / 测试 / 守卫文件后，运行 `python3 scripts/audit_repo.py --update-baseline` 并在 PR 说明理由

@@ -10,7 +10,7 @@
 ## 30 秒上手
 
 ```bash
-bash scripts/check_all.sh   # 全量检查：ruff + compileall + pytest + node + bash -n + 生成文档校验 + diff --check
+bash scripts/check_all.sh   # 全量检查：ruff + compileall + pytest + node + bash -n + 生成文档校验 + 仓库审计 + diff --check
 ```
 
 ## 改哪里查哪里
@@ -26,6 +26,7 @@ bash scripts/check_all.sh   # 全量检查：ruff + compileall + pytest + node +
 | 数据库 / 迁移 | `server/app/db.py` | `pytest -q` |
 | 安装 / 部署 | `install.sh`、`scripts/l-ui.sh`、`scripts/uninstall.sh` | `bash -n` |
 | 改目录结构 / 加模块 | 先更新 `docs/REPO_MAP.md`（`python3 scripts/repo_map.py`） | `check_all.sh` |
+| 确实要删功能 / 测试 / 守卫文件 | `python3 scripts/audit_repo.py --update-baseline` + PR 里写清删了什么、为什么 | `check_all.sh` |
 
 ## 改完必须做（Definition of Done）
 
@@ -36,6 +37,7 @@ bash scripts/check_all.sh   # 全量检查：ruff + compileall + pytest + node +
 - [ ] 改了 CSS / JS 后更新了 `index.html` 里的 `?v=` 缓存版本号。
 - [ ] 改了接口 / 路由 / 目录结构后重新运行 `python3 scripts/api_map.py` 和 `python3 scripts/repo_map.py`。
 - [ ] 收工前更新 `docs/STATE.md` 的「当前状态」和「下一步」。
+- [ ] 删功能 / 测试 / 守卫文件时运行过 `python3 scripts/audit_repo.py --update-baseline`，并在 PR 里说明理由。
 
 ## 禁止事项（避免写出史代码）
 
@@ -45,6 +47,8 @@ bash scripts/check_all.sh   # 全量检查：ruff + compileall + pytest + node +
 - 不留 `print` / `console.log` / `debugger` 调试代码。
 - 不重复实现已有的助手函数：动手前先 `grep -rn "def " server/app` 和 `grep -rn "function " server/static`。
 - 不破坏 Python 3.9 兼容（`X | Y` 注解必须有 `from __future__ import annotations`）。
+- 不删测试、不 skip 测试、不把断言改弱、不删守卫测试：`tests/test_guard_integrity.py` + `docs/BASELINE.json` 会拦住；要改就显式更新基线并在 PR 说明理由。
+- 不写误导性文档：文档里提到的路径必须真实存在（`test_docs_reference_existing_paths`），维护文档的章节不能删（`test_maintenance_docs_have_required_sections`）。
 - 不把站点配置改回平铺结构（`blog` / `admin` 两个独立入口是现在的唯一结构）。
 
 ## 上下文丢失 / 交接
@@ -62,3 +66,4 @@ bash scripts/check_all.sh   # 全量检查：ruff + compileall + pytest + node +
 - **接口写错路径**：`test_static_js_api_calls_exist` 会拦截；接口清单见 `docs/API_MAP.md`。
 - **缓存不更新**：改 CSS / JS 记得 bump `?v=`。
 - **版本号**：只在 `server/app/admin_core.py` 的 `APP_VERSION`（与 `install.sh` / `scripts/l-ui.sh` 保持一致）。
+- **审计失败**：`python3 scripts/audit_repo.py --check` 会逐条列出删掉的路由 / hook / 模块 / 静态文件 / 测试 / 断言，以及被改动的守卫文件哈希。恢复它们，或明确运行 `--update-baseline` 并在 PR 里说明。

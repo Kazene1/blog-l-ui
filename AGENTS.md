@@ -4,6 +4,8 @@
 
 **每次收工必须**：`bash scripts/check_all.sh` 全绿，并更新 `docs/STATE.md` 的「当前状态 / 下一步」。更完整的操作手册见 `docs/AI_MAINTENANCE.md`。
 
+**删减功能 / 测试 / 守卫文件要显式登记**：`docs/BASELINE.json` 记录了所有路由、首屏 hook、后端模块、静态文件、测试函数和守卫文件哈希。删掉任何东西会让 `python3 scripts/audit_repo.py --check` 失败；确认是有意删减后运行 `python3 scripts/audit_repo.py --update-baseline`，并在 PR 描述里写清删了什么、为什么删。不允许用改基线来掩盖「测试变少 / 断言被删 / 守卫被改弱」。
+
 这个仓库刻意保持「每个界面只有一套主题 / 一套实现」。改动前先读这几条，避免把已经删掉的旧界面又改回来。
 
 ## 改界面
@@ -46,7 +48,8 @@ bash scripts/check_all.sh
 ```
 
 它依次跑：ruff、compileall、pytest、所有静态 JS 的 `node --check`、`bash -n`、
-`api_map.py --check`、`repo_map.py --check`、`git diff --check`。
+`api_map.py --check`、`repo_map.py --check`、`audit_repo.py --check`（功能 / 测试 / 守卫文件清单审计）、
+`git diff --check`。
 
 另有守卫测试防止半成品 / 史代码：
 - `tests/test_static_integrity.py::test_single_theme_layer_per_surface`（不许第二套主题）

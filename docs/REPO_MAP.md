@@ -94,6 +94,7 @@
 | 脚本 | 说明 |
 | --- | --- |
 | `api_map.py` | 生成 docs/API_MAP.md：前端 UI ↔ 后端路由 / 首屏注入点的唯一接线图。 |
+| `audit_repo.py` | 仓库审计：防止后续 AI 删功能 / 删测试 / 删守卫 / 把检查改残 / 写误导性文档。 |
 | `check_all.sh` | 全量检查：改完仓库后运行这个脚本，全部通过才算完成。 |
 | `l-ui.sh` | ============================================================================ |
 | `repo_map.py` | 生成 docs/REPO_MAP.md：整仓速览（模块 / 行数 / 路由数 / 静态资源 / 测试 / 脚本）。 |
@@ -109,6 +110,7 @@
 | `test_backup_and_export.py` | 0 |
 | `test_common_and_limits.py` | 0 |
 | `test_content_comments_media.py` | 0 |
+| `test_guard_integrity.py` | 8 |
 | `test_maintenance_hygiene.py` | 6 |
 | `test_middleware.py` | 0 |
 | `test_static_integrity.py` | 10 |
@@ -120,4 +122,5 @@
 | `API_MAP.md` | 前端 ↔ 后端接线图（`scripts/api_map.py` 生成） |
 | `AI_MAINTENANCE.md` | AI 维护手册：改哪里、怎么验证、禁止事项 |
 | `STATE.md` | 当前状态 / 交接记录（每次收工更新） |
+| `BASELINE.json` | 功能 / 测试 / 守卫文件清单（`scripts/audit_repo.py` 生成） |
 | `REPO_MAP.md` | 本文件 |
